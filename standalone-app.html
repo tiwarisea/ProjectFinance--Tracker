@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthFlow Pro - Standalone Version</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --text-primary: #333;
+            --text-muted: #666;
+            --surface: #fff;
+            --border: #e9ecef;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-lg);
+        }
+
+        .header {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .status-banner {
+            background: #fff3cd;
+            color: #856404;
+            padding: var(--space-md);
+            border-radius: var(--radius);
+            margin-bottom: var(--space-lg);
+            text-align: center;
+            border: 1px solid #ffeaa7;
+        }
+
+        .main-content {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .action-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: var(--space-lg);
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-card i {
+            font-size: 2rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .action-card h3 {
+            margin-bottom: var(--space-sm);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .metric-card {
+            background: var(--surface);
+            padding: var(--space-lg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .metric-card h3 {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: var(--space-sm);
+        }
+
+        .metric-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: var(--space-sm);
+        }
+
+        .metric-card .change {
+            color: var(--success-color);
+            font-size: 0.9rem;
+        }
+
+        .form-section {
+            background: var(--surface);
+            padding: var(--space-xl);
+            border-radius: var(--radius);
+            margin-bottom: var(--space-lg);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-md);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: var(--space-sm);
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+        }
+
+        .transactions-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info h4 {
+            margin-bottom: var(--space-sm);
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .transaction-amount.income {
+            color: var(--success-color);
+        }
+
+        .transaction-amount.expense {
+            color: var(--danger-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--space-md);
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> WealthFlow Pro</h1>
+            <p>AI-Powered Financial Intelligence Platform</p>
+        </div>
+
+        <div class="status-banner">
+            <i class="fas fa-info-circle"></i>
+            <strong>Standalone Mode:</strong> This version works without a server. Some advanced features may be limited.
+        </div>
+
+        <div class="main-content">
+            <div class="quick-actions">
+                <div class="action-card" onclick="addTransaction()">
+                    <i class="fas fa-plus"></i>
+                    <h3>Add Transaction</h3>
+                    <p>Quick entry</p>
+                </div>
+                <div class="action-card" onclick="showAnalytics()">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>View Analytics</h3>
+                    <p>See insights</p>
+                </div>
+                <div class="action-card" onclick="exportData()">
+                    <i class="fas fa-download"></i>
+                    <h3>Export Data</h3>
+                    <p>Save your data</p>
+                </div>
+                <div class="action-card" onclick="loadSampleData()">
+                    <i class="fas fa-database"></i>
+                    <h3>Load Sample Data</h3>
+                    <p>See demo data</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="metric-card">
+                    <h3>Net Worth</h3>
+                    <div class="value" id="netWorth">₹0.00</div>
+                    <div class="change">+0% this month</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Monthly Income</h3>
+                    <div class="value" id="monthlyIncome">₹0.00</div>
+                    <div class="change">+0% vs last month</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Monthly Expenses</h3>
+                    <div class="value" id="monthlyExpenses">₹0.00</div>
+                    <div class="change">+0% vs last month</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Savings Rate</h3>
+                    <div class="value" id="savingsRate">0%</div>
+                    <div class="change">Target: 20%</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-plus"></i> Add New Transaction</h2>
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">Amount (₹)</label>
+                        <input type="number" id="amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="type">Type</label>
+                        <select id="type" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Add Transaction</button>
+                </form>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-list"></i> Recent Transactions</h2>
+                <div class="transactions-list" id="transactionsList">
+                    <p style="text-align: center; color: var(--text-muted);">No transactions yet. Add your first transaction above!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple WealthFlow Pro App
+        class WealthFlowPro {
+            constructor() {
+                this.transactions = [];
+                this.loadData();
+                this.setupEventListeners();
+                this.updateDashboard();
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('wealthflow_data');
+                if (saved) {
+                    this.transactions = JSON.parse(saved);
+                }
+            }
+
+            saveData() {
+                localStorage.setItem('wealthflow_data', JSON.stringify(this.transactions));
+            }
+
+            setupEventListeners() {
+                document.getElementById('transactionForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addTransaction();
+                });
+            }
+
+            addTransaction() {
+                const description = document.getElementById('description').value;
+                const amount = parseFloat(document.getElementById('amount').value);
+                const type = document.getElementById('type').value;
+
+                if (!description || !amount) return;
+
+                const transaction = {
+                    id: Date.now(),
+                    description,
+                    amount,
+                    type,
+                    date: new Date().toISOString().split('T')[0]
+                };
+
+                this.transactions.push(transaction);
+                this.saveData();
+                this.updateDashboard();
+                this.renderTransactions();
+
+                // Clear form
+                document.getElementById('transactionForm').reset();
+                
+                // Show success message
+                this.showMessage('Transaction added successfully!', 'success');
+            }
+
+            updateDashboard() {
+                const income = this.transactions
+                    .filter(t => t.type === 'income')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                const expenses = this.transactions
+                    .filter(t => t.type === 'expense')
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                const netWorth = income - expenses;
+                const savingsRate = income > 0 ? ((income - expenses) / income * 100) : 0;
+
+                document.getElementById('netWorth').textContent = `₹${netWorth.toFixed(2)}`;
+                document.getElementById('monthlyIncome').textContent = `₹${income.toFixed(2)}`;
+                document.getElementById('monthlyExpenses').textContent = `₹${expenses.toFixed(2)}`;
+                document.getElementById('savingsRate').textContent = `${savingsRate.toFixed(1)}%`;
+            }
+
+            renderTransactions() {
+                const container = document.getElementById('transactionsList');
+                if (this.transactions.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No transactions yet. Add your first transaction above!</p>';
+                    return;
+                }
+
+                container.innerHTML = this.transactions
+                    .slice(-10) // Show last 10 transactions
+                    .reverse()
+                    .map(t => `
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <h4>${t.description}</h4>
+                                <small>${t.date}</small>
+                            </div>
+                            <div class="transaction-amount ${t.type}">
+                                ${t.type === 'income' ? '+' : '-'}₹${t.amount.toFixed(2)}
+                            </div>
+                        </div>
+                    `).join('');
+            }
+
+            showMessage(message, type = 'info') {
+                const banner = document.createElement('div');
+                banner.className = `status-banner ${type}`;
+                banner.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i> ${message}`;
+                
+                document.querySelector('.container').insertBefore(banner, document.querySelector('.status-banner').nextSibling);
+                
+                setTimeout(() => banner.remove(), 3000);
+            }
+        }
+
+        // Global functions for action cards
+        function addTransaction() {
+            document.getElementById('description').focus();
+        }
+
+        function showAnalytics() {
+            app.showMessage('Analytics feature coming soon!', 'info');
+        }
+
+        function exportData() {
+            const data = JSON.stringify(app.transactions, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'wealthflow-data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            app.showMessage('Data exported successfully!', 'success');
+        }
+
+        function loadSampleData() {
+            const sampleData = [
+                { id: 1, description: 'Salary', amount: 50000, type: 'income', date: '2024-01-15' },
+                { id: 2, description: 'Grocery Shopping', amount: 2500, type: 'expense', date: '2024-01-16' },
+                { id: 3, description: 'Freelance Project', amount: 15000, type: 'income', date: '2024-01-17' },
+                { id: 4, description: 'Restaurant', amount: 1200, type: 'expense', date: '2024-01-18' },
+                { id: 5, description: 'Investment Dividend', amount: 3000, type: 'income', date: '2024-01-19' }
+            ];
+            
+            app.transactions = sampleData;
+            app.saveData();
+            app.updateDashboard();
+            app.renderTransactions();
+            app.showMessage('Sample data loaded!', 'success');
+        }
+
+        // Initialize the app
+        const app = new WealthFlowPro();
+    </script>
+</body>
+</html> 
