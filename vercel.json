@@ -1,32 +1,14 @@
 {
   "version": 2,
   "name": "wealthflow-pro",
-  "builds": [
+  "rewrites": [
     {
-      "src": "*.html",
-      "use": "@vercel/static"
+      "source": "/",
+      "destination": "/simple-app.html"
     },
     {
-      "src": "*.js",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "*.css",
-      "use": "@vercel/static"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/",
-      "dest": "/simple-app.html"
-    },
-    {
-      "src": "/app",
-      "dest": "/standalone-app.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/$1"
+      "source": "/app",
+      "destination": "/standalone-app.html"
     }
   ],
   "headers": [
