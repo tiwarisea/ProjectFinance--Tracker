@@ -5,9 +5,7 @@
   "main": "simple-app.html",
   "scripts": {
     "start": "npx http-server . -p 3000 -o",
-    "dev": "npx http-server . -p 3000 -o",
-    "build": "echo 'Static site - no build required'",
-    "deploy": "vercel --prod"
+    "dev": "npx http-server . -p 3000 -o"
   },
   "keywords": [
     "finance",
@@ -23,12 +21,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/wealthflow-pro.git"
+    "url": "https://github.com/tiwarisea/ProjectFinance--Tracker.git"
   },
   "homepage": "https://wealthflow-pro.vercel.app",
-  "engines": {
-    "node": ">=14.0.0"
-  },
   "devDependencies": {
     "http-server": "^14.1.1"
   }
